@@ -178,13 +178,13 @@ void applyCandles() {
 // ============================================================
 //  SPIFFS persistence
 // ============================================================
-void saveState() {
+void saveState(const LightState& s = currentState) {
   File f = SPIFFS.open("/state.json", "w");
   if (!f) return;
   StaticJsonDocument<128> doc;
-  doc["on"]         = currentState.on;
-  doc["brightness"] = currentState.brightness;
-  doc["colorTemp"]  = currentState.colorTemp;
+  doc["on"]         = s.on;
+  doc["brightness"] = s.brightness;
+  doc["colorTemp"]  = s.colorTemp;
   serializeJson(doc, f);
   f.close();
 }
@@ -371,6 +371,33 @@ void loadSensorScheds() {
 }
 
 // ============================================================
+//  Sensor dark-mode helpers
+// ============================================================
+void applyDarkAction() {
+  currentState = preTriggerState;
+  if (sensorCfg.action == "on") {
+    currentState.on = true;
+    currentState.brightness = 100;
+  } else if (sensorCfg.action == "off") {
+    currentState.on = false;
+  } else { // "dim"
+    currentState.on         = true;
+    currentState.brightness = sensorCfg.dimLevel;
+    currentState.colorTemp  = sensorCfg.dimColorTemp;
+  }
+  applyState(currentState);
+}
+
+// Call after any sensorCfg change so an active dark state follows it
+void reapplySensorCfg() {
+  if (!sensorTriggered) return;
+  if (sensorCfg.enabled) { applyDarkAction(); return; }
+  sensorTriggered = false;
+  currentState = preTriggerState;
+  applyState(currentState);
+}
+
+// ============================================================
 //  Schedule checker  (called once per minute)
 // ============================================================
 void checkSchedules() {
@@ -398,7 +425,7 @@ void checkSchedules() {
     if (sensorTriggered) {
       // Sensor has precedence — store schedule as the state to restore when dark ends
       preTriggerState = scheduled;
-      saveState();  // persist so a reboot also gets the right state
+      saveState(preTriggerState);  // persist so a reboot also gets the right state
       Serial.printf("[Schedule] Fired during dark: %s  bri=%d  ct=%d  (deferred)\n", hhmm, s.brightness, s.colorTemp);
     } else {
       currentState = scheduled;
@@ -455,6 +482,7 @@ void checkSensorSchedules() {
       sensorCfg.dimColorTemp = s.dimColorTemp;
     }
     saveSensorCfg();
+    reapplySensorCfg();
     Serial.printf("[SensorSched] Fired: %s  enabled=%d  action=%s  dim=%d  ct=%d\n",
       hhmm, s.sensorEnabled, s.action.c_str(), s.dimLevel, s.dimColorTemp);
   }
@@ -475,17 +503,7 @@ void checkLightSensor() {
     Serial.printf("[Sensor] Dark (ADC=%d). Saving state: on=%d bri=%d ct=%d. Action: %s\n",
       reading, preTriggerState.on, preTriggerState.brightness, preTriggerState.colorTemp,
       sensorCfg.action.c_str());
-    if (sensorCfg.action == "on") {
-      currentState.on = true;
-      currentState.brightness = 100;
-    } else if (sensorCfg.action == "off") {
-      currentState.on = false;
-    } else { // "dim"
-      currentState.on         = true;
-      currentState.brightness = sensorCfg.dimLevel;
-      currentState.colorTemp  = sensorCfg.dimColorTemp;
-    }
-    applyState(currentState);
+    applyDarkAction();
 
   } else if (!dark && sensorTriggered) {
     sensorTriggered = false;
@@ -1181,7 +1199,7 @@ let lastInteraction = 0;
 document.addEventListener('input', () => lastInteraction = Date.now());
 function pollState(){
   if (Date.now() - lastInteraction < 2000) return;
-  loadState();
+  loadState(); loadCandleState();
 }
 setInterval(pollState, 5000);
 </script>
@@ -1461,6 +1479,7 @@ void setupRoutes() {
       if (obj.containsKey("dimLevel"))    sensorCfg.dimLevel    = obj["dimLevel"].as<uint8_t>();
       if (obj.containsKey("dimColorTemp")) sensorCfg.dimColorTemp = obj["dimColorTemp"].as<uint8_t>();
       saveSensorCfg();
+      reapplySensorCfg();
       req->send(200, "application/json", "{\"ok\":true}");
     });
   server.addHandler(sensorH);
