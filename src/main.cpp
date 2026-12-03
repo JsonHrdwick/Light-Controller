@@ -527,690 +527,296 @@ static const char INDEX_HTML[] PROGMEM = R"HTMLEOF(<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0e14">
+<link rel="icon" href="data:,">
 <title>Cabinet Lights</title>
 <style>
-:root{--bg:#0e0e14;--card:#17171f;--border:#262636;--accent:#f5a623;--cool:#87ceeb;--text:#dde;--muted:#66668a;--red:#e05555;--green:#4ecb71}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:16px;max-width:520px;margin:auto}
-h1{font-size:1.3rem;color:var(--accent);text-align:center;margin-bottom:20px;letter-spacing:.06em}
-h2{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
-.row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.row:last-child{margin-bottom:0}
-label.lbl{font-size:.78rem;color:var(--muted);min-width:88px;flex-shrink:0}
-input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer;height:5px}
-.val{font-size:.8rem;min-width:38px;text-align:right}
-/* toggle */
-.tog{position:relative;width:48px;height:26px;flex-shrink:0}
-.tog input{opacity:0;width:0;height:0}
-.tslider{position:absolute;inset:0;background:var(--border);border-radius:26px;cursor:pointer;transition:.25s}
-.tslider::before{content:'';position:absolute;width:18px;height:18px;left:4px;bottom:4px;background:#fff;border-radius:50%;transition:.25s}
-.tog input:checked+.tslider{background:var(--accent)}
-.tog input:checked+.tslider::before{transform:translateX(22px)}
-/* color-temp gradient track */
-#ctSlider{background:linear-gradient(to right,#ffb347,#ffe5b4,#ffffff,#cce8ff,#87ceeb);border-radius:4px}
-/* buttons */
-button{border:none;border-radius:7px;cursor:pointer;font-size:.8rem;font-weight:600;padding:7px 14px;transition:opacity .15s}
-button:active{opacity:.65}
-.btn-p{background:var(--accent);color:#000}
-.btn-d{background:var(--red);color:#fff}
-.btn-s{padding:4px 9px;font-size:.72rem}
-/* schedule list */
-.sched-item{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--bg);border-radius:8px;margin-bottom:7px;font-size:.78rem}
-.sched-time{font-weight:700;color:var(--accent);min-width:40px}
-.sched-info{flex:1;color:var(--muted)}
-.days{display:flex;gap:3px;margin-top:3px}
-.day{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;background:var(--border);color:var(--muted);cursor:pointer;user-select:none;font-weight:600}
-.day.on{background:var(--accent);color:#000}
-/* add-schedule form */
-details summary{cursor:pointer;font-size:.8rem;color:var(--accent);padding:4px 0;margin-top:4px}
-.frow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:flex-end}
-.fg label{display:block;font-size:.72rem;color:var(--muted);margin-bottom:3px}
-input[type=time],input[type=number],select{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-size:.78rem}
-/* status */
-.foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:8px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px}
+:root{--bg:#0e0e14;--card:#17171f;--card2:#21212c;--border:#2a2a3a;--accent:#f5a623;--cool:#87ceeb;--candle:#e8845c;--text:#e6e6f0;--muted:#80809e;--red:#e86a6a;--green:#4ecb71;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto}
+.sw{position:relative;width:46px;height:26px;flex-shrink:0;display:inline-block}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--border);border-radius:26px;transition:background .2s}
+.sw span::before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s}
+.sw input:checked+span{background:var(--accent)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--cool);outline-offset:2px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);padding:8px 4px;border-radius:8px;font-size:.8rem;font-weight:600}
+.seg button.on{background:var(--card2);color:var(--text)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:36px;height:36px;border-radius:50%;border:0;background:var(--border);color:var(--muted);font-weight:700;font-size:.75rem}
+.days button.on{background:var(--accent);color:#16161d}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px;cursor:pointer}
+input.ct{-webkit-appearance:none;appearance:none;height:8px;border-radius:8px;background:linear-gradient(90deg,#ffb347,#ffe5b4,#fff,#cce8ff,#87ceeb)}
+input.ct::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--bg);box-shadow:0 0 0 1px #555}
+input.ct::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
+input[type=time]{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:1rem;font-family:inherit}
+.ctl{margin-bottom:18px}
+.ctl-head,.fm-label{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-bottom:6px}
+.ctl-head b,.fm-label b{color:var(--text);font-weight:600}
+.thr-row{display:flex;gap:10px;align-items:center}
+.btn-sm{flex-shrink:0;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:6px 10px;font-size:.72rem;font-weight:600}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:.85rem}
+.btn-p{background:var(--accent);color:#16161d;flex:1}
+.btn-g{background:var(--card2);color:var(--text)}
+.btn-d{background:none;color:var(--red)}
+.fm-field{margin-bottom:16px}
+.fm-btns{display:flex;gap:8px;margin-top:6px}
+.meter{position:relative;height:10px;background:var(--border);border-radius:10px;margin:14px 0 6px}
+.meter-fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--cool);transition:width .6s}
+.meter-thr{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:var(--accent)}
+.meter-legend{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted)}
+.sec-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 10px}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.scene{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 4px;color:var(--text);font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px}
+.scene i{display:block;width:16px;height:16px;border-radius:50%}
+.row-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-top:10px;cursor:pointer}
+.rc-ic{font-size:1.25rem;width:26px;text-align:center}
+.rc-body{flex:1;min-width:0}
+.rc-body b{display:block;font-size:.9rem}
+.rc-body small{font-size:.75rem;color:var(--muted)}
+.chev{color:var(--muted);font-size:1.3rem}
+.sen-hero{text-align:center;padding:10px 0 4px}
+.sen-num{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.sen-state{font-size:.85rem;color:var(--muted)}
+.sen-state b{color:var(--text)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:1px}
 .dot.err{background:var(--red)}
-/* quick actions */
-.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.qa-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px;border-radius:10px;background:var(--border);color:var(--text);width:100%;cursor:pointer;transition:background .2s,color .2s;border:none}
-.qa-btn:active{opacity:.7;transform:scale(.97)}
-.qa-icon{font-size:1.5rem;line-height:1;display:block}
-.qa-lbl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;display:block}
-.qa-btn.active{background:var(--accent);color:#000}
-.qa-btn.cool-active{background:var(--cool);color:#000}
-.qa-btn:last-child:nth-child(3n+1){grid-column:2}
+.status{text-align:center;font-size:.7rem;color:var(--muted);margin-top:22px}
+.grp-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:6px 16px 8px;margin-bottom:12px;scroll-margin-top:12px}
+.grp{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.grp-r{display:flex;align-items:center;gap:12px}
+.grp-r small{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-right:-4px}
+.grp button{background:none;border:0;color:var(--accent);font-size:.78rem;font-weight:700;text-transform:none;letter-spacing:0;padding:6px 0}
+.br{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border);cursor:pointer}
+.br.off{opacity:.45}
+.br-time{font-weight:700;font-size:1rem;min-width:48px;font-variant-numeric:tabular-nums}
+.br-body{flex:1;font-size:.84rem}
+.br-body small{display:block;font-size:.7rem;color:var(--muted)}
+.empty{font-size:.8rem;color:var(--muted);padding:10px 0;border-top:1px solid var(--border)}
+.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:90%;overflow-y:auto;border-radius:24px 24px 0 0;padding:10px 20px 26px}
+.grab{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sheet-head h3{font-size:1.05rem}
+.x{background:var(--card2);border:0;color:var(--muted);width:30px;height:30px;border-radius:50%}
+.da{display:flex;flex-direction:column;height:100%}
+.da-main{flex:1;overflow-y:auto;padding:20px 20px 28px}
+.da-nav{display:flex;border-top:1px solid var(--border);background:var(--card)}
+.da-nav button{flex:1;padding:10px 0 16px;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;font-weight:700}
+.da-nav button.on{color:var(--accent)}
+.da-nav .ic{font-size:1.25rem}
+.da-power{display:flex;flex-direction:column;align-items:center;justify-content:center;width:176px;height:176px;border-radius:50%;margin:16px auto 24px;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:background .3s,box-shadow .3s}
+.da-power.lit{border-color:transparent;background:rgba(var(--g),var(--a));box-shadow:0 0 70px rgba(var(--g),calc(var(--a)*.7))}
+.pw-ic{font-size:1.3rem}
+.pw-big{font-size:2.2rem;font-weight:800;line-height:1.15}
+.pw-sub{font-size:.78rem;font-weight:600}
 </style>
 </head>
 <body>
-<h1>&#9728; Cabinet Lighting</h1>
-
-<!-- QUICK ACTIONS -->
-<div class="card">
-  <h2>Quick Actions</h2>
-  <div class="qa-grid">
-    <button class="qa-btn" id="qaOnOff" onclick="qaTogglePower()">
-      <span class="qa-icon">&#x25CF;</span>
-      <span class="qa-lbl">Power</span>
-    </button>
-    <button class="qa-btn" id="qaSensor" onclick="qaToggleSensor()">
-      <span class="qa-icon">&#128161;</span>
-      <span class="qa-lbl">Sensor</span>
-    </button>
-    <button class="qa-btn" id="qaSchedule" onclick="qaToggleSchedules()">
-      <span class="qa-icon">&#128336;</span>
-      <span class="qa-lbl">Schedule</span>
-    </button>
-    <button class="qa-btn" onclick="qaNightLight()">
-      <span class="qa-icon">&#127769;</span>
-      <span class="qa-lbl">Night</span>
-    </button>
-    <button class="qa-btn" onclick="qaFullCool()">
-      <span class="qa-icon">&#10052;</span>
-      <span class="qa-lbl">Full Cool</span>
-    </button>
-    <button class="qa-btn" onclick="qaFullWarm()">
-      <span class="qa-icon">&#127774;</span>
-      <span class="qa-lbl">Full Warm</span>
-    </button>
-    <button class="qa-btn" id="qaCandles" onclick="qaToggleCandles()">
-      <span class="qa-icon">&#128367;</span>
-      <span class="qa-lbl">Candles</span>
-    </button>
-  </div>
-</div>
-
-<!-- CONTROL CARD -->
-<div class="card">
-  <h2>Control</h2>
-  <div class="row">
-    <label class="lbl">Power</label>
-    <label class="tog">
-      <input type="checkbox" id="pwr" onchange="sendState()">
-      <span class="tslider"></span>
-    </label>
-    <span id="pwrLbl" style="font-size:.8rem;color:var(--muted)">OFF</span>
-  </div>
-  <div class="row">
-    <label class="lbl">Brightness</label>
-    <input type="range" id="bri" min="1" max="100" value="80" oninput="onBri(this.value)" onchange="sendState()">
-    <span class="val" id="briV">80%</span>
-  </div>
-  <div class="row">
-    <label class="lbl">Color Temp</label>
-    <input type="range" id="ct" min="0" max="100" value="30" oninput="onCt(this.value)" onchange="sendState()">
-    <span class="val" id="ctV" style="font-size:.7rem">Warm</span>
-  </div>
-  <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);padding:0 2px;margin-top:-6px">
-    <span>&#127774; Warm</span><span>&#10052; Cool</span>
-  </div>
-</div>
-
-<!-- SCHEDULE CARD -->
-<div class="card">
-  <h2>Schedules</h2>
-  <div id="schedList"><p style="color:var(--muted);font-size:.78rem">No schedules yet.</p></div>
-  <details id="addForm" ontoggle="onAddFormToggle(this)">
-    <summary id="addFormSummary">+ Add Schedule</summary>
-    <div style="margin-top:12px">
-      <div class="frow">
-        <div class="fg"><label>Time</label><input type="time" id="nTime" value="08:00"></div>
-        <div class="fg"><label>Brightness %</label><input type="number" id="nBri" min="0" max="100" value="80" style="width:64px"></div>
-        <div class="fg"><label>Color Temp %</label><input type="number" id="nCt" min="0" max="100" value="30" style="width:64px"></div>
-      </div>
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px">Days active:</div>
-      <div class="days" id="nDays">
-        <span class="day" data-d="0">Su</span>
-        <span class="day on" data-d="1">Mo</span>
-        <span class="day on" data-d="2">Tu</span>
-        <span class="day on" data-d="3">We</span>
-        <span class="day on" data-d="4">Th</span>
-        <span class="day on" data-d="5">Fr</span>
-        <span class="day" data-d="6">Sa</span>
-      </div>
-      <button class="btn-p" id="addFormBtn" style="margin-top:12px" onclick="addSchedule()">Save Schedule</button>
-    </div>
-  </details>
-</div>
-
-<!-- LIGHT SENSOR CARD -->
-<div class="card">
-  <h2>Light Sensor</h2>
-  <div class="row">
-    <label class="lbl">Enable</label>
-    <label class="tog">
-      <input type="checkbox" id="senEn" onchange="saveSensor()">
-      <span class="tslider"></span>
-    </label>
-    <span id="senReading" style="flex:1;text-align:right;font-size:.72rem;color:var(--muted)">ADC: —</span>
-  </div>
-  <div class="row">
-    <label class="lbl">Dark Threshold</label>
-    <input type="range" id="senThr" min="0" max="4095" value="500" oninput="document.getElementById('senThrV').textContent=this.value" onchange="saveSensor()">
-    <span class="val" id="senThrV" style="min-width:44px">500</span>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:-8px 0 10px 98px">
-    <span style="font-size:.68rem;color:var(--muted)">&#9432; Trigger when ADC reading falls below this</span>
-    <button class="btn-s" style="background:var(--border);color:var(--text);white-space:nowrap" onclick="setBaseline()">Use Current</button>
-  </div>
-  <div class="row">
-    <label class="lbl">When Dark</label>
-    <select id="senAct" onchange="onSenAct();saveSensor()" style="flex:1">
-      <option value="dim">Dim to level</option>
-      <option value="off">Turn off</option>
-      <option value="on">Turn on (full)</option>
-    </select>
-  </div>
-  <div class="row" id="dimRow">
-    <label class="lbl">Dim Level</label>
-    <input type="range" id="senDim" min="1" max="100" value="20" oninput="document.getElementById('senDimV').textContent=this.value+'%'" onchange="saveSensor()">
-    <span class="val" id="senDimV">20%</span>
-  </div>
-  <div class="row" id="dimCtRow">
-    <label class="lbl">Dim Color Temp</label>
-    <input type="range" id="senDimCt" min="0" max="100" value="0" oninput="document.getElementById('senDimCtV').textContent=this.value+'%'" onchange="saveSensor()">
-    <span class="val" id="senDimCtV">0%</span>
-  </div>
-  <div id="senSchedList" style="margin-top:10px"></div>
-  <details id="senAddForm" ontoggle="onSenAddFormToggle(this)">
-    <summary id="senAddFormSummary">+ Add Schedule</summary>
-    <div style="margin-top:12px">
-      <div class="frow">
-        <div class="fg"><label>Time</label><input type="time" id="ssTime" value="20:00"></div>
-        <div class="fg"><label>Sensor</label>
-          <select id="ssSensor" onchange="onSsSensor()">
-            <option value="on">Enable</option>
-            <option value="off">Disable</option>
-          </select>
-        </div>
-      </div>
-      <div id="ssActionGroup">
-        <div class="frow">
-          <div class="fg"><label>When Dark</label>
-            <select id="ssAct" onchange="onSsAct()">
-              <option value="dim">Dim to level</option>
-              <option value="off">Turn off</option>
-              <option value="on">Turn on (full)</option>
-            </select>
-          </div>
-        </div>
-        <div class="frow" id="ssDimGroup">
-          <div class="fg"><label>Dim Level %</label><input type="number" id="ssDim" min="1" max="100" value="20" style="width:64px"></div>
-          <div class="fg"><label>Color Temp %</label><input type="number" id="ssDimCt" min="0" max="100" value="0" style="width:64px"></div>
-        </div>
-      </div>
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px">Days active:</div>
-      <div class="days" id="ssDays">
-        <span class="day" data-d="0">Su</span>
-        <span class="day on" data-d="1">Mo</span>
-        <span class="day on" data-d="2">Tu</span>
-        <span class="day on" data-d="3">We</span>
-        <span class="day on" data-d="4">Th</span>
-        <span class="day on" data-d="5">Fr</span>
-        <span class="day" data-d="6">Sa</span>
-      </div>
-      <button class="btn-p" id="ssBtn" style="margin-top:12px" onclick="addSensorSched()">Save Schedule</button>
-    </div>
-  </details>
-</div>
-
-<!-- CANDLES CARD -->
-<div class="card">
-  <h2>Candles</h2>
-  <div class="row">
-    <label class="lbl">Power</label>
-    <label class="tog">
-      <input type="checkbox" id="candlePwr" onchange="sendCandleState()">
-      <span class="tslider"></span>
-    </label>
-    <span id="candleLbl" style="font-size:.8rem;color:var(--muted)">OFF</span>
-  </div>
-  <div id="candleSchedList"></div>
-  <details id="candleAddForm" ontoggle="onCandleAddFormToggle(this)">
-    <summary id="candleAddFormSummary">+ Add Schedule</summary>
-    <div style="margin-top:12px">
-      <div class="frow">
-        <div class="fg"><label>Time</label><input type="time" id="cTime" value="20:00"></div>
-        <div class="fg"><label>Action</label>
-          <select id="cAction">
-            <option value="on">Turn On</option>
-            <option value="off">Turn Off</option>
-          </select>
-        </div>
-      </div>
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px">Days active:</div>
-      <div class="days" id="cDays">
-        <span class="day" data-d="0">Su</span>
-        <span class="day on" data-d="1">Mo</span>
-        <span class="day on" data-d="2">Tu</span>
-        <span class="day on" data-d="3">We</span>
-        <span class="day on" data-d="4">Th</span>
-        <span class="day on" data-d="5">Fr</span>
-        <span class="day" data-d="6">Sa</span>
-      </div>
-      <button class="btn-p" id="candleBtn" style="margin-top:12px" onclick="addCandleSchedule()">Save Schedule</button>
-    </div>
-  </details>
-</div>
-
-<div class="foot">
-  <span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span>
-  &nbsp;|&nbsp; <span id="clk">--:--</span>
-</div>
-
+<div id="app"></div>
+<div id="sheetWrap" class="sheet-wrap"></div>
 <script>
-const DN = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const TYPES={
+  light:{label:'Lights',color:'var(--accent)',icon:'☀',list:'/api/schedules',one:'/api/schedule'},
+  sensor:{label:'Sensor',color:'var(--cool)',icon:'◐',list:'/api/sensor/schedules',one:'/api/sensor/schedule'},
+  candle:{label:'Candles',color:'var(--candle)',icon:'🕯',list:'/api/candle/schedules',one:'/api/candle/schedule'}
+};
+const DN=['S','M','T','W','T','F','S'];
+const DAYNAMES=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const SCENES=[['Night',5,0],['Warm',100,0],['Neutral',80,50],['Cool',100,100]];
+const DEFAULTS={light:{brightness:80,colorTemp:30},sensor:{sensorEnabled:true,action:'dim',dimLevel:20,dimColorTemp:0},candle:{on:true}};
 
-function onBri(v){ document.getElementById('briV').textContent = v+'%' }
-function onCt(v){
-  const t = v<15?'Warm':v>85?'Cool':v<40?'Warm-ish':v>60?'Cool-ish':'Neutral';
-  document.getElementById('ctV').textContent = t+' ('+v+'%)';
-}
-function onSenAct(){
-  const isDim = document.getElementById('senAct').value==='dim';
-  document.getElementById('dimRow').style.display   = isDim ? 'flex' : 'none';
-  document.getElementById('dimCtRow').style.display = isDim ? 'flex' : 'none';
-}
+const S={
+  light:{on:false,brightness:80,colorTemp:30},
+  candles:false,
+  sensor:{enabled:false,threshold:500,action:'dim',dimLevel:20,dimColorTemp:0},
+  reading:null,
+  scheds:{light:[],sensor:[],candle:[]},
+  connected:true
+};
+let tab='lights', sheetOpen=false, draft=null, draftNew=false, scrollToGroup=null, lastInteraction=0;
+const $=id=>document.getElementById(id);
 
-// ---- State ----
-function sendState(){
-  const on = document.getElementById('pwr').checked;
-  document.getElementById('pwrLbl').textContent = on ? 'ON' : 'OFF';
-  post('/api/state',{on,brightness:+document.getElementById('bri').value,colorTemp:+document.getElementById('ct').value});
-}
-function loadState(){
-  get('/api/state',d=>{
-    document.getElementById('pwr').checked = d.on;
-    document.getElementById('pwrLbl').textContent = d.on?'ON':'OFF';
-    document.getElementById('bri').value = d.brightness;
-    document.getElementById('ct').value  = d.colorTemp;
-    onBri(d.brightness); onCt(d.colorTemp);
-    updateQaStates();
-  });
-}
+// ---------- API ----------
+function api(url,body){
+  const opts=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  return fetch(url,opts).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(d=>{setConn(true);return d},e=>{setConn(false);throw e})}
+function post(url,body,then){return api(url,body).then(then).catch(()=>{})}
+function setConn(ok){S.connected=ok;
+  document.querySelectorAll('.js-dot').forEach(e=>e.classList.toggle('err',!ok));
+  document.querySelectorAll('.js-conn').forEach(e=>e.textContent=ok?'Connected':'Not connected')}
+function loadState(){return api('/api/state').then(d=>{S.light=d})}
+function loadCandles(){return api('/api/candles').then(d=>{S.candles=d.on})}
+function loadSensor(){return api('/api/sensor').then(d=>{S.sensor=d})}
+function loadScheds(type){return api(TYPES[type].list).then(d=>{S.scheds[type]=d})}
+function loadReading(){return api('/api/sensor/reading').then(d=>{S.reading=d.value;updateLive()}).catch(()=>{})}
 
-// ---- Schedules ----
-let scheds = [];
-let editingId = null;
-function loadSchedules(){
-  get('/api/schedules', data=>{ scheds=data; renderSchedules(); updateQaStates(); });
-}
-function renderSchedules(){
-  const el = document.getElementById('schedList');
-  if(!scheds.length){ el.innerHTML='<p style="color:var(--muted);font-size:.78rem">No schedules yet.</p>'; return; }
-  el.innerHTML = scheds.map(s=>`
-    <div class="sched-item">
-      <span class="sched-time">${s.time}</span>
-      <span class="sched-info">
-        Bri: ${s.brightness}% &nbsp; CT: ${s.colorTemp}%
-        <div class="days">${[0,1,2,3,4,5,6].map(i=>`<span class="day ${s.days[i]?'on':''}">${DN[i]}</span>`).join('')}</div>
-      </span>
-      <label class="tog" style="width:44px;height:24px">
-        <input type="checkbox" ${s.enabled?'checked':''} onchange="toggleSched('${s.id}',this.checked)">
-        <span class="tslider"></span>
-      </label>
-      <button class="btn-s" onclick="editSched('${s.id}')">&#x270E;</button>
-      <button class="btn-d btn-s" onclick="deleteSched('${s.id}')">&#x2715;</button>
-    </div>`).join('');
-}
-function editSched(id){
-  const s = scheds.find(x=>x.id===id);
-  if(!s) return;
-  editingId = id;
-  document.getElementById('nTime').value = s.time;
-  document.getElementById('nBri').value  = s.brightness;
-  document.getElementById('nCt').value   = s.colorTemp;
-  document.querySelectorAll('#nDays .day').forEach(el=>{
-    el.classList.toggle('on', !!s.days[+el.dataset.d]);
-  });
-  document.getElementById('addFormSummary').textContent = 'Edit Schedule';
-  document.getElementById('addFormBtn').textContent = 'Update Schedule';
-  document.getElementById('addForm').open = true;
-}
-function onAddFormToggle(el){
-  if(!el.open && editingId){
-    editingId = null;
-    document.getElementById('addFormSummary').textContent = '+ Add Schedule';
-    document.getElementById('addFormBtn').textContent = 'Save Schedule';
+// ---------- helpers ----------
+function setText(id,t){const e=$(id);if(e)e.textContent=t}
+function ctLabel(v){return v<15?'Warm':v>85?'Cool':v<40?'Warm-ish':v>60?'Cool-ish':'Neutral'}
+function glow(ct){const w=[255,179,71],c=[214,236,255],t=ct/100;return w.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(',')}
+function litStyle(l){return `--g:${glow(l.colorTemp)};--a:${(.5+l.brightness/200).toFixed(2)};color:${l.brightness>20?'#15151d':'var(--text)'}`}
+function clock(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function daysLabel(d){const n=d.filter(Boolean).length;
+  if(n===7)return 'Every day'; if(!n)return 'Never';
+  if(n===5&&!d[0]&&!d[6])return 'Weekdays'; if(n===2&&d[0]&&d[6])return 'Weekends';
+  return d.map((x,i)=>x?DAYNAMES[i]:null).filter(Boolean).join(' ')}
+function darkAction(a,dim){return a==='dim'?`dim to ${dim}%`:a==='off'?'lights off':'full on'}
+function summary(type,s){
+  if(type==='light') return s.brightness===0?'Turn off':`${s.brightness}% · ${ctLabel(s.colorTemp)}`;
+  if(type==='sensor') return s.sensorEnabled?`Turn on · dark → ${darkAction(s.action,s.dimLevel)}`:'Turn off';
+  return s.on?'Turn on':'Turn off'}
+function senSummary(){const s=S.sensor;return s.enabled?`When dark: ${darkAction(s.action,s.dimLevel)}`:'Sensor is off'}
+function senState(){return S.reading===null?'—':S.reading<S.sensor.threshold?'Dark':'Bright'}
+function sorted(type){return [...S.scheds[type]].sort((a,b)=>a.time.localeCompare(b.time))}
+function goTab(t){tab=t;render()}
+
+// ---------- actions ----------
+function sendState(){post('/api/state',S.light)}
+function setPower(v){S.light.on=v;render();sendState()}
+function scene(i){const[,b,c]=SCENES[i];S.light={on:true,brightness:b,colorTemp:c};render();sendState()}
+function setCandles(v){S.candles=v;render();post('/api/candles',{on:v})}
+function setSen(k,v){S.sensor[k]=v;render();post('/api/sensor',S.sensor)}
+function toggleSched(type,id,v){S.scheds[type].find(s=>s.id===id).enabled=v;render();post(TYPES[type].one+'/toggle',{id,enabled:v})}
+function lightSchedsOn(){return S.scheds.light.some(s=>s.enabled)}
+function setLightScheds(v){
+  const changed=S.scheds.light.filter(s=>s.enabled!==v);
+  changed.forEach(s=>s.enabled=v);render();
+  changed.reduce((p,s)=>p.then(()=>api('/api/schedule/toggle',{id:s.id,enabled:v})),Promise.resolve())
+    .then(()=>loadScheds('light')).then(render).catch(()=>{})}
+
+// ---------- pieces ----------
+function sw(on,handler,label){return `<label class="sw" onclick="event.stopPropagation()"><input type="checkbox" aria-label="${label}" ${on?'checked':''} onchange="${handler}"><span></span></label>`}
+function seg(opts,cur,mk){return `<div class="seg">${opts.map(([v,l])=>`<button class="${v===cur?'on':''}" onclick="${mk(v)}">${l}</button>`).join('')}</div>`}
+function sceneBtns(){return SCENES.map(([n,b,c],i)=>`<button class="scene" onclick="scene(${i})"><i style="background:rgb(${glow(c)});opacity:${(.35+b/155).toFixed(2)}"></i>${n}</button>`).join('')}
+function lightControls(){const l=S.light;return `
+  <div class="ctl"><div class="ctl-head"><span>Brightness</span><b id="briV">${l.brightness}%</b></div>
+  <input type="range" min="1" max="100" value="${l.brightness}" aria-label="Brightness" oninput="S.light.brightness=+this.value;setText('briV',this.value+'%')" onchange="S.light.on=true;render();sendState()"></div>
+  <div class="ctl"><div class="ctl-head"><span>Color temperature</span><b id="ctV">${ctLabel(l.colorTemp)}</b></div>
+  <input class="ct" type="range" min="0" max="100" value="${l.colorTemp}" aria-label="Color temperature" oninput="S.light.colorTemp=+this.value;setText('ctV',ctLabel(+this.value))" onchange="render();sendState()"></div>`}
+function meter(){const s=S.sensor,r=S.reading||0;return `<div class="meter"><div class="meter-fill js-fill" style="width:${r/40.95}%"></div><div class="meter-thr js-thr" style="left:${s.threshold/40.95}%"></div></div><div class="meter-legend"><span>Dark</span><span>Threshold <b class="js-thrv">${s.threshold}</b></span><span>Bright</span></div>`}
+function sensorControls(){const s=S.sensor;return `
+  <div class="ctl" style="margin-top:18px"><div class="ctl-head"><span>Dark below</span><b id="thrV">${s.threshold}</b></div>
+  <div class="thr-row"><input type="range" min="0" max="4095" value="${s.threshold}" aria-label="Dark threshold" oninput="S.sensor.threshold=+this.value;setText('thrV',this.value);updateLive()" onchange="setSen('threshold',+this.value)">
+  <button class="btn-sm" onclick="if(S.reading!==null)setSen('threshold',S.reading)">Use current</button></div></div>
+  <div class="ctl"><div class="ctl-head"><span>When it gets dark</span></div>${seg([['dim','Dim'],['off','Turn off'],['on','Full on']],s.action,v=>`setSen('action','${v}')`)}</div>
+  ${s.action==='dim'?`
+  <div class="ctl"><div class="ctl-head"><span>Dim level</span><b id="sdV">${s.dimLevel}%</b></div>
+  <input type="range" min="1" max="100" value="${s.dimLevel}" aria-label="Dim level" oninput="setText('sdV',this.value+'%')" onchange="setSen('dimLevel',+this.value)"></div>
+  <div class="ctl"><div class="ctl-head"><span>Dim color temperature</span><b id="sdcV">${ctLabel(s.dimColorTemp)}</b></div>
+  <input class="ct" type="range" min="0" max="100" value="${s.dimColorTemp}" aria-label="Dim color temperature" oninput="setText('sdcV',ctLabel(+this.value))" onchange="setSen('dimColorTemp',+this.value)"></div>`:''}`}
+
+// ---------- schedule editor ----------
+function openEdit(type,id){draft={...JSON.parse(JSON.stringify(S.scheds[type].find(s=>s.id===id))),type};draftNew=false;sheetOpen=true;render()}
+function openNew(type){draft={type,time:'20:00',enabled:true,days:[true,true,true,true,true,true,true],...DEFAULTS[type]};draftNew=true;sheetOpen=true;render()}
+function draftSet(k,v){draft[k]=v;render()}
+function draftDay(i){draft.days[i]=!draft.days[i];render()}
+function field(l,c){return `<div class="fm-field"><div class="fm-label"><span>${l}</span></div>${c}</div>`}
+function sliderField(l,k,min,max,kind){const v=draft[k],ct=kind==='ct';return `
+  <div class="fm-field"><div class="fm-label"><span>${l}</span><b id="fv-${k}">${ct?ctLabel(v):v+'%'}</b></div>
+  <input ${ct?'class="ct"':''} type="range" min="${min}" max="${max}" value="${v}" aria-label="${l}" oninput="draft.${k}=+this.value;setText('fv-${k}',${ct?'ctLabel(+this.value)':"this.value+'%'"})"></div>`}
+function formHTML(){const d=draft;let f=field('Time',`<input type="time" value="${d.time}" oninput="draft.time=this.value">`);
+  if(d.type==='light'){
+    f+=field('Action',seg([['set','Set lights'],['off','Turn off']],d.brightness===0?'off':'set',v=>`draftSet('brightness',${v==='off'?0:80})`));
+    if(d.brightness>0) f+=sliderField('Brightness','brightness',1,100)+sliderField('Color temperature','colorTemp',0,100,'ct');
   }
-}
-function addSchedule(){
-  const days=[0,0,0,0,0,0,0];
-  document.querySelectorAll('#nDays .day').forEach(el=>{
-    if(el.classList.contains('on')) days[+el.dataset.d]=1;
-  });
-  const payload={
-    time: document.getElementById('nTime').value,
-    brightness: +document.getElementById('nBri').value,
-    colorTemp:  +document.getElementById('nCt').value,
-    enabled: true, days
-  };
-  if(editingId){
-    payload.id = editingId;
-    post('/api/schedule/update', payload, ()=>{
-      editingId=null;
-      document.getElementById('addFormSummary').textContent='+ Add Schedule';
-      document.getElementById('addFormBtn').textContent='Save Schedule';
-      document.getElementById('addForm').removeAttribute('open');
-      loadSchedules();
-    });
-  } else {
-    post('/api/schedules', payload, ()=>{
-      document.getElementById('addForm').removeAttribute('open');
-      loadSchedules();
-    });
+  if(d.type==='sensor'){
+    f+=field('Sensor',seg([['on','Turn on'],['off','Turn off']],d.sensorEnabled?'on':'off',v=>`draftSet('sensorEnabled',${v==='on'})`));
+    if(d.sensorEnabled){
+      f+=field('When dark',seg([['dim','Dim'],['off','Turn off'],['on','Full on']],d.action,v=>`draftSet('action','${v}')`));
+      if(d.action==='dim') f+=sliderField('Dim level','dimLevel',1,100)+sliderField('Dim color temperature','dimColorTemp',0,100,'ct');
+    }
   }
-}
-function deleteSched(id){ post('/api/schedule/delete',{id},loadSchedules); }
-function toggleSched(id,enabled){ post('/api/schedule/toggle',{id,enabled},loadSchedules); }
+  if(d.type==='candle') f+=field('Candles',seg([['on','Turn on'],['off','Turn off']],d.on?'on':'off',v=>`draftSet('on',${v==='on'})`));
+  f+=field('Repeat',`<div class="days">${d.days.map((on,i)=>`<button class="${on?'on':''}" aria-pressed="${on}" onclick="draftDay(${i})">${DN[i]}</button>`).join('')}</div>`);
+  return f+`<div class="fm-btns"><button class="btn btn-p" onclick="saveDraft()">${draftNew?'Add schedule':'Save'}</button><button class="btn btn-g" onclick="closeSheet()">Cancel</button>${draftNew?'':'<button class="btn btn-d" onclick="deleteDraft()">Delete</button>'}</div>`}
+function finishEdit(d,type){return()=>loadScheds(type).then(()=>{if(draft===d)closeSheet();else render()})}
+function saveDraft(){
+  if(!draft.time)return;
+  const d=draft,{type,...body}=d,t=TYPES[type];
+  post(draftNew?t.list:t.one+'/update',body,finishEdit(d,type))}
+function deleteDraft(){const d=draft,t=TYPES[d.type];post(t.one+'/delete',{id:d.id},finishEdit(d,d.type))}
+function closeSheet(){draft=null;sheetOpen=false;render()}
 
-document.querySelectorAll('#nDays .day').forEach(el=>{
-  el.addEventListener('click',()=>el.classList.toggle('on'));
-});
+// ---------- tabs ----------
+function lightsTab(){const l=S.light;return `
+  <button class="da-power ${l.on?'lit':''}" style="${l.on?litStyle(l):''}" aria-pressed="${l.on}" onclick="setPower(!S.light.on)">
+    <span class="pw-ic">⏻</span><span class="pw-big">${l.on?l.brightness+'%':'Off'}</span><span class="pw-sub">${l.on?ctLabel(l.colorTemp):'Tap to turn on'}</span></button>
+  ${lightControls()}
+  <div class="sec-label">Scenes</div><div class="scenes">${sceneBtns()}</div>
+  <div class="sec-label">Also here</div>
+  <div class="row-card" onclick="setCandles(!S.candles)"><span class="rc-ic">🕯</span><div class="rc-body"><b>Candles</b><small>${S.candles?'On':'Off'}</small></div>${sw(S.candles,'setCandles(this.checked)','Candles')}</div>
+  <div class="row-card" onclick="goTab('sensor')"><span class="rc-ic">◐</span><div class="rc-body"><b>Light sensor</b><small>${S.sensor.enabled?`<span class="js-state">${senState()}</span> · reading <span class="js-reading">${S.reading??'—'}</span>`:'Off'}</small></div><span class="chev">›</span></div>
+  <div class="status"><i class="dot js-dot ${S.connected?'':'err'}"></i><span class="js-conn">${S.connected?'Connected':'Not connected'}</span> · <span class="js-clock">${clock()}</span></div>`}
+function schedRow(type,s){return `
+  <div class="br ${s.enabled?'':'off'}" onclick="openEdit('${type}','${s.id}')" role="button" tabindex="0">
+    <span class="br-time">${s.time}</span><span class="br-body">${summary(type,s)}<small>${daysLabel(s.days)}</small></span>
+    ${sw(s.enabled,`toggleSched('${type}','${s.id}',this.checked)`,'Schedule enabled')}</div>`}
+function schedulesTab(){return Object.entries(TYPES).map(([k,t])=>`
+  <section class="grp-card" id="grp-${k}">
+    <div class="grp"><span style="color:${t.color}">${t.icon} ${t.label}</span>
+      <span class="grp-r">${k==='light'&&S.scheds.light.length?`<small>All</small>${sw(lightSchedsOn(),'setLightScheds(this.checked)','All light schedules')}`:''}<button onclick="openNew('${k}')">+ Add</button></span></div>
+    ${sorted(k).map(s=>schedRow(k,s)).join('')||'<p class="empty">No schedules yet</p>'}
+  </section>`).join('')}
+function sensorTab(){return `
+  <div class="sen-hero"><div class="sen-num js-reading">${S.reading??'—'}</div><div class="sen-state">Room is <b class="js-state">${senState()}</b>${S.sensor.enabled?'':' · sensor off'}</div></div>
+  ${meter()}
+  <div class="row-card" style="margin-top:20px;cursor:default"><div class="rc-body"><b>Automatic dimming</b><small>${senSummary()}</small></div>${sw(S.sensor.enabled,"setSen('enabled',this.checked)",'Sensor enabled')}</div>
+  ${sensorControls()}
+  <div class="row-card" onclick="scrollToGroup='sensor';goTab('scheds')"><span class="rc-ic">🕑</span><div class="rc-body"><b>Sensor schedules</b><small>${S.scheds.sensor.length} set</small></div><span class="chev">›</span></div>`}
 
-// ---- Sensor ----
-function loadSensor(){
-  get('/api/sensor',d=>{
-    document.getElementById('senEn').checked = d.enabled;
-    document.getElementById('senThr').value  = d.threshold;
-    document.getElementById('senThrV').textContent = d.threshold;
-    document.getElementById('senAct').value  = d.action;
-    document.getElementById('senDim').value  = d.dimLevel;
-    document.getElementById('senDimV').textContent = d.dimLevel+'%';
-    document.getElementById('senDimCt').value = d.dimColorTemp;
-    document.getElementById('senDimCtV').textContent = d.dimColorTemp+'%';
-    onSenAct(); updateQaStates();
-  });
-}
-function saveSensor(){
-  post('/api/sensor',{
-    enabled:   document.getElementById('senEn').checked,
-    threshold: +document.getElementById('senThr').value,
-    action:       document.getElementById('senAct').value,
-    dimLevel:     +document.getElementById('senDim').value,
-    dimColorTemp: +document.getElementById('senDimCt').value
-  });
-}
+// ---------- render ----------
+function render(){
+  const app=$('app'),old=app.querySelector('[data-scroll]');
+  const saved=old&&old.dataset.scroll===tab?old.scrollTop:0;
+  const oldSheet=document.querySelector('.sheet'),sheetTop=oldSheet?oldSheet.scrollTop:0;
+  const body=tab==='lights'?lightsTab():tab==='scheds'?schedulesTab():sensorTab();
+  app.innerHTML=`<div class="da">
+    <main class="da-main" data-scroll="${tab}">${body}</main>
+    <nav class="da-nav">${[['lights','☀','Lights'],['scheds','🕑','Schedules'],['sensor','◐','Sensor']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" onclick="goTab('${k}')"><span class="ic">${i}</span>${t}</button>`).join('')}</nav></div>`;
+  app.querySelector('[data-scroll]').scrollTop=saved;
+  if(scrollToGroup){$('grp-'+scrollToGroup).scrollIntoView();scrollToGroup=null}
+  const w=$('sheetWrap');
+  if(!sheetOpen){w.className='sheet-wrap';w.innerHTML='';return}
+  const title=`${draftNew?'New':'Edit'} ${TYPES[draft.type].label.toLowerCase()} schedule`;
+  w.className='sheet-wrap open';
+  w.innerHTML=`<div class="sheet" role="dialog" aria-label="${title}" onclick="event.stopPropagation()"><div class="grab"></div><div class="sheet-head"><h3>${title}</h3><button class="x" aria-label="Close" onclick="closeSheet()">✕</button></div>${formHTML()}</div>`;
+  w.onclick=closeSheet;
+  document.querySelector('.sheet').scrollTop=sheetTop}
+function updateLive(){const r=S.reading,s=S.sensor;
+  document.querySelectorAll('.js-reading').forEach(e=>e.textContent=r??'—');
+  document.querySelectorAll('.js-state').forEach(e=>e.textContent=senState());
+  document.querySelectorAll('.js-fill').forEach(e=>e.style.width=(r||0)/40.95+'%');
+  document.querySelectorAll('.js-thr').forEach(e=>e.style.left=s.threshold/40.95+'%');
+  document.querySelectorAll('.js-thrv').forEach(e=>e.textContent=s.threshold)}
 
-function setBaseline(){
-  get('/api/sensor/reading',d=>{
-    if(d==null||d.value===undefined) return;
-    const thr=Math.min(d.value,4095);
-    document.getElementById('senThr').value=thr;
-    document.getElementById('senThrV').textContent=thr;
-    saveSensor();
-  });
-}
-
-// ---- Sensor reading poll ----
-function pollSensor(){
-  get('/api/sensor/reading',d=>{
-document.getElementById('senReading').textContent='ADC: '+(d!=null&&d.value!==undefined?d.value:'—');
-  });
-}
-
-// ---- Candles ----
-let candleScheds = [];
-let candleEditingId = null;
-function sendCandleState(){
-  const on = document.getElementById('candlePwr').checked;
-  document.getElementById('candleLbl').textContent = on ? 'ON' : 'OFF';
-  post('/api/candles', {on});
-  updateQaStates();
-}
-function loadCandleState(){
-  get('/api/candles', d=>{
-    document.getElementById('candlePwr').checked = d.on;
-    document.getElementById('candleLbl').textContent = d.on ? 'ON' : 'OFF';
-    updateQaStates();
-  });
-}
-function loadCandleScheds(){
-  get('/api/candle/schedules', data=>{ candleScheds=data; renderCandleScheds(); });
-}
-function renderCandleScheds(){
-  const el = document.getElementById('candleSchedList');
-  if(!candleScheds.length){ el.innerHTML='<p style="color:var(--muted);font-size:.78rem;margin-bottom:8px">No schedules yet.</p>'; return; }
-  el.innerHTML = candleScheds.map(s=>`
-    <div class="sched-item">
-      <span class="sched-time">${s.time}</span>
-      <span class="sched-info">
-        <span style="color:${s.on?'var(--accent)':'var(--muted)'}">${s.on?'Turn On':'Turn Off'}</span>
-        <div class="days">${[0,1,2,3,4,5,6].map(i=>`<span class="day ${s.days[i]?'on':''}">${DN[i]}</span>`).join('')}</div>
-      </span>
-      <label class="tog" style="width:44px;height:24px">
-        <input type="checkbox" ${s.enabled?'checked':''} onchange="toggleCandleSched('${s.id}',this.checked)">
-        <span class="tslider"></span>
-      </label>
-      <button class="btn-s" onclick="editCandleSched('${s.id}')">&#x270E;</button>
-      <button class="btn-d btn-s" onclick="deleteCandleSched('${s.id}')">&#x2715;</button>
-    </div>`).join('');
-}
-function editCandleSched(id){
-  const s = candleScheds.find(x=>x.id===id);
-  if(!s) return;
-  candleEditingId = id;
-  document.getElementById('cTime').value = s.time;
-  document.getElementById('cAction').value = s.on ? 'on' : 'off';
-  document.querySelectorAll('#cDays .day').forEach(el=>{
-    el.classList.toggle('on', !!s.days[+el.dataset.d]);
-  });
-  document.getElementById('candleAddFormSummary').textContent = 'Edit Schedule';
-  document.getElementById('candleBtn').textContent = 'Update Schedule';
-  document.getElementById('candleAddForm').open = true;
-}
-function resetCandleForm(){
-  candleEditingId = null;
-  document.getElementById('candleAddFormSummary').textContent = '+ Add Schedule';
-  document.getElementById('candleBtn').textContent = 'Save Schedule';
-}
-function onCandleAddFormToggle(el){
-  if(!el.open && candleEditingId) resetCandleForm();
-}
-function addCandleSchedule(){
-  const days=[0,0,0,0,0,0,0];
-  document.querySelectorAll('#cDays .day').forEach(el=>{
-    if(el.classList.contains('on')) days[+el.dataset.d]=1;
-  });
-  const payload={
-    time: document.getElementById('cTime').value,
-    on:   document.getElementById('cAction').value==='on',
-    enabled: true, days
-  };
-  if(candleEditingId) payload.id = candleEditingId;
-  post(candleEditingId ? '/api/candle/schedule/update' : '/api/candle/schedules', payload, ()=>{
-    resetCandleForm();
-    document.getElementById('candleAddForm').removeAttribute('open');
-    loadCandleScheds();
-  });
-}
-function deleteCandleSched(id){ post('/api/candle/schedule/delete',{id},loadCandleScheds); }
-function toggleCandleSched(id,enabled){ post('/api/candle/schedule/toggle',{id,enabled},loadCandleScheds); }
-document.querySelectorAll('#cDays .day').forEach(el=>{
-  el.addEventListener('click',()=>el.classList.toggle('on'));
-});
-
-// ---- Sensor Schedules ----
-let senScheds = [];
-let senEditingId = null;
-function onSsSensor(){
-  const en = document.getElementById('ssSensor').value === 'on';
-  document.getElementById('ssActionGroup').style.display = en ? '' : 'none';
-}
-function onSsAct(){
-  const isDim = document.getElementById('ssAct').value === 'dim';
-  document.getElementById('ssDimGroup').style.display = isDim ? '' : 'none';
-}
-function loadSensorScheds(){
-  get('/api/sensor/schedules', data=>{ senScheds=data; renderSensorScheds(); });
-}
-function renderSensorScheds(){
-  const el = document.getElementById('senSchedList');
-  if(!senScheds.length){ el.innerHTML='<p style="color:var(--muted);font-size:.78rem;margin-bottom:8px">No schedules yet.</p>'; return; }
-  el.innerHTML = senScheds.map(s=>{
-    let info = s.sensorEnabled
-      ? (s.action==='dim' ? `Dim ${s.dimLevel}% / CT ${s.dimColorTemp}%` : s.action==='off' ? 'Turn off' : 'Turn on (full)')
-      : '<span style="color:var(--muted)">Disable sensor</span>';
-    return `<div class="sched-item">
-      <span class="sched-time">${s.time}</span>
-      <span class="sched-info">
-        <span style="color:${s.sensorEnabled?'var(--accent)':'var(--muted)'}">Sensor ${s.sensorEnabled?'ON':'OFF'}</span>${s.sensorEnabled?' — '+info:''}
-        <div class="days">${[0,1,2,3,4,5,6].map(i=>`<span class="day ${s.days[i]?'on':''}">${DN[i]}</span>`).join('')}</div>
-      </span>
-      <label class="tog" style="width:44px;height:24px">
-        <input type="checkbox" ${s.enabled?'checked':''} onchange="toggleSensorSched('${s.id}',this.checked)">
-        <span class="tslider"></span>
-      </label>
-      <button class="btn-s" onclick="editSensorSched('${s.id}')">&#x270E;</button>
-      <button class="btn-d btn-s" onclick="deleteSensorSched('${s.id}')">&#x2715;</button>
-    </div>`;
-  }).join('');
-}
-function editSensorSched(id){
-  const s = senScheds.find(x=>x.id===id);
-  if(!s) return;
-  senEditingId = id;
-  document.getElementById('ssTime').value = s.time;
-  document.getElementById('ssSensor').value = s.sensorEnabled ? 'on' : 'off';
-  document.getElementById('ssAct').value = s.action;
-  document.getElementById('ssDim').value = s.dimLevel;
-  document.getElementById('ssDimCt').value = s.dimColorTemp;
-  document.querySelectorAll('#ssDays .day').forEach(el=>{
-    el.classList.toggle('on', !!s.days[+el.dataset.d]);
-  });
-  onSsSensor(); onSsAct();
-  document.getElementById('senAddFormSummary').textContent = 'Edit Schedule';
-  document.getElementById('ssBtn').textContent = 'Update Schedule';
-  document.getElementById('senAddForm').open = true;
-}
-function onSenAddFormToggle(el){
-  if(!el.open && senEditingId){
-    senEditingId = null;
-    document.getElementById('senAddFormSummary').textContent = '+ Add Schedule';
-    document.getElementById('ssBtn').textContent = 'Save Schedule';
-  }
-}
-function addSensorSched(){
-  const days=[0,0,0,0,0,0,0];
-  document.querySelectorAll('#ssDays .day').forEach(el=>{
-    if(el.classList.contains('on')) days[+el.dataset.d]=1;
-  });
-  const payload={
-    time: document.getElementById('ssTime').value,
-    sensorEnabled: document.getElementById('ssSensor').value==='on',
-    action: document.getElementById('ssAct').value,
-    dimLevel: +document.getElementById('ssDim').value,
-    dimColorTemp: +document.getElementById('ssDimCt').value,
-    enabled: true, days
-  };
-  if(senEditingId){
-    payload.id = senEditingId;
-    post('/api/sensor/schedule/update', payload, ()=>{
-      senEditingId=null;
-      document.getElementById('senAddFormSummary').textContent='+ Add Schedule';
-      document.getElementById('ssBtn').textContent='Save Schedule';
-      document.getElementById('senAddForm').removeAttribute('open');
-      loadSensorScheds();
-    });
-  } else {
-    post('/api/sensor/schedules', payload, ()=>{
-      document.getElementById('senAddForm').removeAttribute('open');
-      loadSensorScheds();
-    });
-  }
-}
-function deleteSensorSched(id){ post('/api/sensor/schedule/delete',{id},loadSensorScheds); }
-function toggleSensorSched(id,enabled){ post('/api/sensor/schedule/toggle',{id,enabled},loadSensorScheds); }
-document.querySelectorAll('#ssDays .day').forEach(el=>{
-  el.addEventListener('click',()=>el.classList.toggle('on'));
-});
-
-// ---- Quick Actions ----
-function updateQaStates(){
-  document.getElementById('qaOnOff').classList.toggle('active', document.getElementById('pwr').checked);
-  document.getElementById('qaSensor').classList.toggle('active', document.getElementById('senEn').checked);
-  document.getElementById('qaSchedule').classList.toggle('active', scheds.some(s=>s.enabled));
-  document.getElementById('qaCandles').classList.toggle('active', document.getElementById('candlePwr').checked);
-}
-function qaTogglePower(){
-  const el=document.getElementById('pwr'); el.checked=!el.checked;
-  sendState(); updateQaStates();
-}
-function qaToggleSensor(){
-  const el=document.getElementById('senEn'); el.checked=!el.checked;
-  saveSensor(); updateQaStates();
-}
-function qaToggleSchedules(){
-  const anyOn=scheds.some(s=>s.enabled);
-  let p=Promise.resolve();
-  scheds.forEach(s=>{
-    if(anyOn?s.enabled:!s.enabled)
-      p=p.then(()=>fetch('/api/schedule/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,enabled:!anyOn})}).then(r=>r.json()));
-  });
-  p.then(()=>loadSchedules());
-}
-function qaNightLight(){
-  document.getElementById('pwr').checked=true;
-  document.getElementById('bri').value=5; onBri(5);
-  document.getElementById('ct').value=0; onCt(0);
-  sendState(); updateQaStates();
-}
-function qaFullCool(){
-  document.getElementById('pwr').checked=true;
-  document.getElementById('bri').value=100; onBri(100);
-  document.getElementById('ct').value=100; onCt(100);
-  sendState(); updateQaStates();
-}
-function qaFullWarm(){
-  document.getElementById('pwr').checked=true;
-  document.getElementById('bri').value=100; onBri(100);
-  document.getElementById('ct').value=0; onCt(0);
-  sendState(); updateQaStates();
-}
-function qaToggleCandles(){
-  const el=document.getElementById('candlePwr'); el.checked=!el.checked;
-  sendCandleState();
-}
-
-// ---- Fetch helpers ----
-function get(url, cb){
-  fetch(url).then(r=>r.json()).then(cb)
-    .catch(e=>setStatus('Error: '+e.message,true));
-}
-function post(url, body, cb){
-  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-    .then(r=>r.json()).then(d=>{ if(cb) cb(d); })
-    .catch(e=>setStatus('Error: '+e.message,true));
-}
-function setStatus(msg,err){
-  document.getElementById('statusTxt').textContent=msg;
-  document.getElementById('dot').className='dot'+(err?' err':'');
-}
-
-// ---- Clock ----
-function tick(){
-  const n=new Date();
-  document.getElementById('clk').textContent=
-    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
-}
-
-// ---- Init ----
-loadState(); loadSchedules(); loadSensor(); loadSensorScheds(); loadCandleState(); loadCandleScheds(); tick();
-setStatus('Connected');
-setInterval(tick, 15000);
-setInterval(pollSensor, 4000);
-
-let lastInteraction = 0;
-document.addEventListener('input', () => lastInteraction = Date.now());
+// ---------- polling ----------
+['pointerdown','input','keydown'].forEach(ev=>document.addEventListener(ev,()=>lastInteraction=Date.now()));
 function pollState(){
-  if (Date.now() - lastInteraction < 2000) return;
-  loadState(); loadCandleState();
-}
-setInterval(pollState, 5000);
+  if(sheetOpen||Date.now()-lastInteraction<3000)return;
+  const before=JSON.stringify([S.light,S.candles]);
+  Promise.all([loadState(),loadCandles()]).then(()=>{
+    if(!sheetOpen&&Date.now()-lastInteraction>=3000&&JSON.stringify([S.light,S.candles])!==before)render()}).catch(()=>{})}
+setInterval(pollState,5000);
+setInterval(loadReading,3000);
+setInterval(()=>document.querySelectorAll('.js-clock').forEach(e=>e.textContent=clock()),15000);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&sheetOpen)closeSheet();
+  if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute('role')==='button'){e.preventDefault();e.target.click()}});
+
+render();
+Promise.all([loadState(),loadCandles(),loadSensor(),loadScheds('light'),loadScheds('sensor'),loadScheds('candle')])
+  .catch(()=>{}).then(()=>{render();loadReading()});
 </script>
 </body>
-</html>
-)HTMLEOF";
+</html>)HTMLEOF";
 
 // ============================================================
 //  JSON helpers
@@ -1568,6 +1174,8 @@ void setupRoutes() {
       req->send(200, "application/json", "{\"ok\":true}");
     });
   server.addHandler(togCandleH);
+
+  server.onNotFound([](AsyncWebServerRequest* req) { req->send(404); });
 }
 
 // ============================================================
