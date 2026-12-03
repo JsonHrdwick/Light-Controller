@@ -743,8 +743,8 @@ input[type=time],input[type=number],select{background:var(--bg);border:1px solid
     <span id="candleLbl" style="font-size:.8rem;color:var(--muted)">OFF</span>
   </div>
   <div id="candleSchedList"></div>
-  <details id="candleAddForm">
-    <summary>+ Add Schedule</summary>
+  <details id="candleAddForm" ontoggle="onCandleAddFormToggle(this)">
+    <summary id="candleAddFormSummary">+ Add Schedule</summary>
     <div style="margin-top:12px">
       <div class="frow">
         <div class="fg"><label>Time</label><input type="time" id="cTime" value="20:00"></div>
@@ -765,7 +765,7 @@ input[type=time],input[type=number],select{background:var(--bg);border:1px solid
         <span class="day on" data-d="5">Fr</span>
         <span class="day" data-d="6">Sa</span>
       </div>
-      <button class="btn-p" style="margin-top:12px" onclick="addCandleSchedule()">Save Schedule</button>
+      <button class="btn-p" id="candleBtn" style="margin-top:12px" onclick="addCandleSchedule()">Save Schedule</button>
     </div>
   </details>
 </div>
@@ -928,6 +928,7 @@ document.getElementById('senReading').textContent='ADC: '+(d!=null&&d.value!==un
 
 // ---- Candles ----
 let candleScheds = [];
+let candleEditingId = null;
 function sendCandleState(){
   const on = document.getElementById('candlePwr').checked;
   document.getElementById('candleLbl').textContent = on ? 'ON' : 'OFF';
@@ -958,19 +959,47 @@ function renderCandleScheds(){
         <input type="checkbox" ${s.enabled?'checked':''} onchange="toggleCandleSched('${s.id}',this.checked)">
         <span class="tslider"></span>
       </label>
+      <button class="btn-s" onclick="editCandleSched('${s.id}')">&#x270E;</button>
       <button class="btn-d btn-s" onclick="deleteCandleSched('${s.id}')">&#x2715;</button>
     </div>`).join('');
+}
+function editCandleSched(id){
+  const s = candleScheds.find(x=>x.id===id);
+  if(!s) return;
+  candleEditingId = id;
+  document.getElementById('cTime').value = s.time;
+  document.getElementById('cAction').value = s.on ? 'on' : 'off';
+  document.querySelectorAll('#cDays .day').forEach(el=>{
+    el.classList.toggle('on', !!s.days[+el.dataset.d]);
+  });
+  document.getElementById('candleAddFormSummary').textContent = 'Edit Schedule';
+  document.getElementById('candleBtn').textContent = 'Update Schedule';
+  document.getElementById('candleAddForm').open = true;
+}
+function resetCandleForm(){
+  candleEditingId = null;
+  document.getElementById('candleAddFormSummary').textContent = '+ Add Schedule';
+  document.getElementById('candleBtn').textContent = 'Save Schedule';
+}
+function onCandleAddFormToggle(el){
+  if(!el.open && candleEditingId) resetCandleForm();
 }
 function addCandleSchedule(){
   const days=[0,0,0,0,0,0,0];
   document.querySelectorAll('#cDays .day').forEach(el=>{
     if(el.classList.contains('on')) days[+el.dataset.d]=1;
   });
-  post('/api/candle/schedules',{
+  const payload={
     time: document.getElementById('cTime').value,
     on:   document.getElementById('cAction').value==='on',
     enabled: true, days
-  }, ()=>{ document.getElementById('candleAddForm').removeAttribute('open'); loadCandleScheds(); });
+  };
+  if(candleEditingId) payload.id = candleEditingId;
+  post(candleEditingId ? '/api/candle/schedule/update' : '/api/candle/schedules', payload, ()=>{
+    resetCandleForm();
+    document.getElementById('candleAddForm').removeAttribute('open');
+    loadCandleScheds();
+  });
 }
 function deleteCandleSched(id){ post('/api/candle/schedule/delete',{id},loadCandleScheds); }
 function toggleCandleSched(id,enabled){ post('/api/candle/schedule/toggle',{id,enabled},loadCandleScheds); }
@@ -1472,6 +1501,25 @@ void setupRoutes() {
       req->send(200, "application/json", "{\"ok\":true,\"id\":\"" + s.id + "\"}");
     });
   server.addHandler(addCandleSchedH);
+
+  // ---- POST /api/candle/schedule/update ----
+  auto* updCandleH = new AsyncCallbackJsonWebHandler("/api/candle/schedule/update",
+    [](AsyncWebServerRequest* req, JsonVariant& json) {
+      JsonObject obj = json.as<JsonObject>();
+      String id = obj["id"].as<String>();
+      for (auto& s : candleScheds) {
+        if (s.id != id) continue;
+        s.time    = obj["time"].as<String>();
+        s.on      = obj["on"]      | s.on;
+        s.enabled = obj["enabled"] | s.enabled;
+        JsonArray d = obj["days"].as<JsonArray>();
+        for (int i = 0; i < 7 && i < (int)d.size(); i++) s.days[i] = (bool)d[i];
+        break;
+      }
+      saveCandleScheds();
+      req->send(200, "application/json", "{\"ok\":true}");
+    });
+  server.addHandler(updCandleH);
 
   // ---- POST /api/candle/schedule/delete ----
   auto* delCandleH = new AsyncCallbackJsonWebHandler("/api/candle/schedule/delete",
