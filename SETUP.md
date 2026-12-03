@@ -286,6 +286,18 @@ The default threshold in the code is `500`. Set it in the web UI after installat
    - Hold the **BOOT** button on the ESP32 (may be labelled **IO0** on some boards), click Upload, release once "Connecting…" appears
    - Some boards require a 10µF capacitor between EN and GND to auto-reset into flash mode
 
+### Wireless flashing (OTA)
+
+Once the board runs firmware with OTA (one USB flash), later updates go over WiFi:
+
+```
+pio run -e ota -t upload
+```
+
+- The password lives in `credentials.ini` under `[ota]` and is compiled into the firmware. Forgot it? Set a new one and flash once over USB.
+- `upload_port` defaults to `cabinet-lights.local`. If that doesn't resolve, set it to the controller's IP in `credentials.ini` under an `[env:ota]` section.
+- The board connects back to your computer during upload, so allow Python through the firewall when Windows asks.
+
 ---
 
 ## First Boot

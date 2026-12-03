@@ -25,6 +25,7 @@
 #include <ESPAsyncWebServer.h>
 #include <AsyncJson.h>
 #include <ArduinoJson.h>
+#include <ArduinoOTA.h>
 #include <SPIFFS.h>
 #include <time.h>
 #include <algorithm>
@@ -32,7 +33,11 @@
 // ============================================================
 // USER CONFIGURATION  —  edit credentials.ini (never committed)
 // ============================================================
-// WIFI_SSID and WIFI_PASSWORD are injected as macros from credentials.ini
+// WIFI_SSID, WIFI_PASSWORD and OTA_PASSWORD are injected as macros from credentials.ini
+#ifndef OTA_PASSWORD
+#error "Set OTA_PASSWORD in credentials.ini (see credentials.ini.example)"
+#endif
+#define OTA_HOSTNAME "cabinet-lights"
 
 // Timezone: seconds offset from UTC
 //  UTC-5 (US Eastern Standard) = -18000
@@ -1619,6 +1624,11 @@ void setup() {
     Serial.println("\n[WiFi] Failed — running in offline mode");
   }
 
+  // Wireless flashing: pio run -e ota -t upload
+  ArduinoOTA.setHostname(OTA_HOSTNAME);
+  ArduinoOTA.setPassword(OTA_PASSWORD);
+  ArduinoOTA.begin();
+
   // NTP time sync
   configTime(GMT_OFFSET_SEC, DAYLIGHT_OFFSET_SEC, "pool.ntp.org", "time.nist.gov");
   Serial.println("[NTP] Syncing…");
@@ -1633,6 +1643,7 @@ void setup() {
 //  Loop
 // ============================================================
 void loop() {
+  ArduinoOTA.handle();
   unsigned long now = millis();
 
   // Smooth PWM transition — runs at ~50 Hz
