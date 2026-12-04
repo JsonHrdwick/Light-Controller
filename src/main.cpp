@@ -616,6 +616,19 @@ input[type=time]{background:var(--bg);border:1px solid var(--border);color:var(-
 .pw-ic{font-size:1.3rem}
 .pw-big{font-size:2.2rem;font-weight:800;line-height:1.15}
 .pw-sub{font-size:.78rem;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:28px;align-items:start}
+.col-h{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:14px}
+@media (hover:hover){.br:hover,.row-card:hover,.scene:hover{background:var(--card2)}.br{margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px}}
+@media (min-width:1000px){
+  #app{max-width:none}
+  .da-main{padding:32px 32px 24px;display:flex;flex-direction:column}
+  .wide-wrap{width:100%;max-width:1176px;margin:auto;zoom:var(--z,1)}
+  .sheet{zoom:var(--z,1)}
+  .da-power{margin-top:4px}
+  .sheet-wrap{align-items:center}
+  .sheet{max-width:460px;border-radius:20px;padding:20px 22px 22px}
+  .grab{display:none}
+}
 </style>
 </head>
 <body>
@@ -642,6 +655,10 @@ const S={
 };
 let tab='lights', sheetOpen=false, draft=null, draftNew=false, scrollToGroup=null, lastInteraction=0;
 const $=id=>document.getElementById(id);
+const wide=matchMedia('(min-width:1000px)');
+wide.onchange=()=>render();
+function fit(){document.documentElement.style.setProperty('--z',Math.max(1,Math.min((innerWidth-64)/1176,(innerHeight-56)/700)).toFixed(3))}
+addEventListener('resize',fit);fit();
 
 // ---------- API ----------
 function api(url,body){
@@ -753,8 +770,9 @@ function lightsTab(){const l=S.light;return `
   <div class="sec-label">Scenes</div><div class="scenes">${sceneBtns()}</div>
   <div class="sec-label">Also here</div>
   <div class="row-card" onclick="setCandles(!S.candles)"><span class="rc-ic">🕯</span><div class="rc-body"><b>Candles</b><small>${S.candles?'On':'Off'}</small></div>${sw(S.candles,'setCandles(this.checked)','Candles')}</div>
-  <div class="row-card" onclick="goTab('sensor')"><span class="rc-ic">◐</span><div class="rc-body"><b>Light sensor</b><small>${S.sensor.enabled?`<span class="js-state">${senState()}</span> · reading <span class="js-reading">${S.reading??'—'}</span>`:'Off'}</small></div><span class="chev">›</span></div>
-  <div class="status"><i class="dot js-dot ${S.connected?'':'err'}"></i><span class="js-conn">${S.connected?'Connected':'Not connected'}</span> · <span class="js-clock">${clock()}</span></div>`}
+  ${wide.matches?'':`<div class="row-card" onclick="goTab('sensor')"><span class="rc-ic">◐</span><div class="rc-body"><b>Light sensor</b><small>${S.sensor.enabled?`<span class="js-state">${senState()}</span> · reading <span class="js-reading">${S.reading??'—'}</span>`:'Off'}</small></div><span class="chev">›</span></div>
+  ${statusLine()}`}`}
+function statusLine(){return `<div class="status"><i class="dot js-dot ${S.connected?'':'err'}"></i><span class="js-conn">${S.connected?'Connected':'Not connected'}</span> · <span class="js-clock">${clock()}</span></div>`}
 function schedRow(type,s){return `
   <div class="br ${s.enabled?'':'off'}" onclick="openEdit('${type}','${s.id}')" role="button" tabindex="0">
     <span class="br-time">${s.time}</span><span class="br-body">${summary(type,s)}<small>${daysLabel(s.days)}</small></span>
@@ -770,17 +788,20 @@ function sensorTab(){return `
   ${meter()}
   <div class="row-card" style="margin-top:20px;cursor:default"><div class="rc-body"><b>Automatic dimming</b><small>${senSummary()}</small></div>${sw(S.sensor.enabled,"setSen('enabled',this.checked)",'Sensor enabled')}</div>
   ${sensorControls()}
-  <div class="row-card" onclick="scrollToGroup='sensor';goTab('scheds')"><span class="rc-ic">🕑</span><div class="rc-body"><b>Sensor schedules</b><small>${S.scheds.sensor.length} set</small></div><span class="chev">›</span></div>`}
+  ${wide.matches?'':`<div class="row-card" onclick="scrollToGroup='sensor';goTab('scheds')"><span class="rc-ic">🕑</span><div class="rc-body"><b>Sensor schedules</b><small>${S.scheds.sensor.length} set</small></div><span class="chev">›</span></div>`}`}
+function desktop(){return `<div class="wide-wrap"><div class="cols">${[['☀','Lights',lightsTab],['🕑','Schedules',schedulesTab],['◐','Sensor',sensorTab]]
+  .map(([i,t,f])=>`<section><h2 class="col-h">${i} ${t}</h2>${f()}</section>`).join('')}</div>${statusLine()}</div>`}
 
 // ---------- render ----------
 function render(){
   const app=$('app'),old=app.querySelector('[data-scroll]');
-  const saved=old&&old.dataset.scroll===tab?old.scrollTop:0;
+  const view=wide.matches?'wide':tab;
+  const saved=old&&old.dataset.scroll===view?old.scrollTop:0;
   const oldSheet=document.querySelector('.sheet'),sheetTop=oldSheet?oldSheet.scrollTop:0;
-  const body=tab==='lights'?lightsTab():tab==='scheds'?schedulesTab():sensorTab();
+  const body=wide.matches?desktop():tab==='lights'?lightsTab():tab==='scheds'?schedulesTab():sensorTab();
   app.innerHTML=`<div class="da">
-    <main class="da-main" data-scroll="${tab}">${body}</main>
-    <nav class="da-nav">${[['lights','☀','Lights'],['scheds','🕑','Schedules'],['sensor','◐','Sensor']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" onclick="goTab('${k}')"><span class="ic">${i}</span>${t}</button>`).join('')}</nav></div>`;
+    <main class="da-main" data-scroll="${view}">${body}</main>
+    ${wide.matches?'':`<nav class="da-nav">${[['lights','☀','Lights'],['scheds','🕑','Schedules'],['sensor','◐','Sensor']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" onclick="goTab('${k}')"><span class="ic">${i}</span>${t}</button>`).join('')}</nav>`}</div>`;
   app.querySelector('[data-scroll]').scrollTop=saved;
   if(scrollToGroup){$('grp-'+scrollToGroup).scrollIntoView();scrollToGroup=null}
   const w=$('sheetWrap');
@@ -816,7 +837,8 @@ Promise.all([loadState(),loadCandles(),loadSensor(),loadScheds('light'),loadSche
   .catch(()=>{}).then(()=>{render();loadReading()});
 </script>
 </body>
-</html>)HTMLEOF";
+</html>
+)HTMLEOF";
 
 // ============================================================
 //  JSON helpers
