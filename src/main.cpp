@@ -657,7 +657,7 @@ let tab='lights', sheetOpen=false, draft=null, draftNew=false, scrollToGroup=nul
 const $=id=>document.getElementById(id);
 const wide=matchMedia('(min-width:1000px)');
 wide.onchange=()=>render();
-function fit(){document.documentElement.style.setProperty('--z',Math.max(1,Math.min((innerWidth-64)/1176,(innerHeight-56)/700)).toFixed(3))}
+function fit(){document.documentElement.style.setProperty('--z',Math.max(1,Math.min((innerWidth-64)/1176,(innerHeight-56)/760)).toFixed(3))}
 addEventListener('resize',fit);fit();
 
 // ---------- API ----------
